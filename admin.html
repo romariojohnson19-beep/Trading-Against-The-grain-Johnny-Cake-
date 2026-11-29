@@ -204,6 +204,7 @@ select.field{width:100%;background:var(--panel2);border:1px solid var(--line);bo
   .seat-meter-wrap{grid-template-columns:1fr}
   .content{padding:16px}
 }
+@media(max-width:700px){.ns-grid{grid-template-columns:1fr 1fr!important}.ns-grid>b{grid-column:1/-1;padding:0!important}}
 </style>
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" crossorigin="anonymous" onerror="window.WMSUPA_FAIL=1"></script>
@@ -245,7 +246,7 @@ select.field{width:100%;background:var(--panel2);border:1px solid var(--line);bo
   </div>
 
   <nav class="sb-nav">
-    <div class="nav-label">Manage</div>
+    <div class="nav-label">Trading Room</div>
     <div class="nav-item active" onclick="showPage('roster')">
       <span class="nav-icon">👥</span> Roster
       <span class="nav-badge" id="member-count-badge">0</span>
@@ -256,31 +257,39 @@ select.field{width:100%;background:var(--panel2);border:1px solid var(--line);bo
     <div class="nav-item" onclick="showPage('seats')">
       <span class="nav-icon">🪑</span> Seat Control
     </div>
+    <div class="nav-item" onclick="showPage('live')">
+      <span class="nav-icon">🔴</span> Live Room
+    </div>
     <div class="nav-item" onclick="showPage('broadcast')">
       <span class="nav-icon">📣</span> Broadcast
+    </div>
+    <div class="nav-item" onclick="showPage('results')">
+      <span class="nav-icon">🏆</span> Results
     </div>
     <div class="nav-item" onclick="showPage('loyalty')">
       <span class="nav-icon">⭐</span> Loyalty
     </div>
-    <div class="nav-label" style="margin-top:14px">Operate</div>
+    <div class="nav-label" style="margin-top:14px">Night Shift</div>
+    <div class="nav-item" onclick="showPage('nsep')">
+      <span class="nav-icon">🎬</span> Episodes
+    </div>
+    <div class="nav-item" onclick="showPage('nstips')">
+      <span class="nav-icon">🥤</span> Tips &amp; Pitches
+      <span class="nav-badge" id="ns-pitch-badge" style="display:none">0</span>
+    </div>
+    <div class="nav-label" style="margin-top:14px">Store &amp; Site</div>
+    <div class="nav-item" onclick="showPage('store')">
+      <span class="nav-icon">🛒</span> Storefront
+    </div>
+    <div class="nav-item" onclick="showPage('promos')">
+      <span class="nav-icon">🏷️</span> Promotions
+    </div>
     <div class="nav-item" onclick="showPage('files')">
       <span class="nav-icon">📁</span> Files
     </div>
     <div class="nav-item" onclick="showPage('inbox')">
       <span class="nav-icon">📥</span> Inbox
       <span class="nav-badge" id="inbox-badge" style="display:none">0</span>
-    </div>
-    <div class="nav-item" onclick="showPage('results')">
-      <span class="nav-icon">🏆</span> Results
-    </div>
-    <div class="nav-item" onclick="showPage('live')">
-      <span class="nav-icon">🔴</span> Live Room
-    </div>
-    <div class="nav-item" onclick="showPage('store')">
-      <span class="nav-icon">🛒</span> Storefront
-    </div>
-    <div class="nav-item" onclick="showPage('promos')">
-      <span class="nav-icon">🏷️</span> Promotions
     </div>
     <div class="nav-item" onclick="showPage('settings')">
       <span class="nav-icon">⚙️</span> Settings
@@ -752,6 +761,39 @@ select.field{width:100%;background:var(--panel2);border:1px solid var(--line);bo
       <div class="card" style="max-width:820px">
         <div class="card-title">Recent purchases</div>
         <div id="store-purchases" style="font-size:13px"></div>
+      </div>
+    </div>
+
+    <!-- ══ NIGHT SHIFT: EPISODES ══ -->
+    <div class="page" id="page-nsep">
+      <div class="card" style="max-width:860px">
+        <div class="card-title">Episodes on nightshift.html</div>
+        <p style="color:var(--muted);font-size:13px;margin:4px 0 12px"><b>Draft</b>: hidden. <b>Early</b>: shown locked; supporters (anyone who tipped while signed in) can watch. <b>Public</b>: everyone can watch. Post to TikTok/IG, then switch the episode to Public. Videos are private; the page streams them with a link that expires after 3 hours.</p>
+        <div id="nsep-list"></div>
+        <div class="actions-row" style="margin-top:14px"><button class="btn btn-ghost" onclick="nsAdd()">+ Add episode</button><a class="btn btn-ghost" href="nightshift.html" target="_blank" rel="noopener" style="margin-left:auto">Open the page ↗</a></div>
+      </div>
+    </div>
+
+    <!-- ══ NIGHT SHIFT: TIPS & PITCHES ══ -->
+    <div class="page" id="page-nstips">
+      <div class="card" style="max-width:860px">
+        <div class="card-title">"Buy the crew a soda" tip links</div>
+        <p style="color:var(--muted);font-size:13px;margin:4px 0 12px">In Stripe, make four Payment Links: $3, $6, $9, and one with <b>Let customers choose what to pay</b>. For each, set After payment → confirmation page to <b>https://www.smartmoneystore.com/nightshift.html?tip=thanks</b>. Paste each link and its <b>plink_…</b> id here. Tips from signed-in viewers unlock Early episodes automatically.</p>
+        <div id="nstip-list"></div>
+        <div class="actions-row" style="margin-top:12px"><button class="btn btn-primary" onclick="nsSaveTips()">Save tip links</button></div>
+      </div>
+      <div class="card" style="max-width:860px">
+        <div class="card-title">Supporters</div>
+        <p style="color:var(--muted);font-size:13px;margin-bottom:10px">Add someone by hand (a cash tip, a gift, a missed payment). They need an account first.</p>
+        <div style="display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end;margin-bottom:12px">
+          <div><label class="input-label">Member email</label><input id="ns-grant-email" class="field" type="email" placeholder="member@email.com"></div>
+          <button class="btn btn-primary" onclick="nsGrant()">Unlock early episodes</button>
+        </div>
+        <div id="ns-supporters" style="font-size:13px"></div>
+      </div>
+      <div class="card" style="max-width:860px">
+        <div class="card-title">Character pitches</div>
+        <div id="ns-pitches" style="font-size:13px"></div>
       </div>
     </div>
 
@@ -1286,14 +1328,16 @@ function showPage(name) {
   document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active')});
   document.querySelectorAll('.nav-item').forEach(function(n){n.classList.remove('active')});
   document.getElementById('page-'+name).classList.add('active');
-  var titles = {roster:'Roster',sessions:'Sessions',seats:'Seat Control',broadcast:'Broadcast',loyalty:'Loyalty',files:'Files',inbox:'Inbox',settings:'Settings',promos:'Promotions',results:'Results',store:'Storefront',live:'Live Room'};
+  var titles = {roster:'Roster',sessions:'Sessions',seats:'Seat Control',broadcast:'Broadcast',loyalty:'Loyalty',files:'Files',inbox:'Inbox',settings:'Settings',promos:'Promotions',results:'Results',store:'Storefront',live:'Live Room',nsep:'Night Shift · Episodes',nstips:'Night Shift · Tips & Pitches'};
   document.getElementById('page-title').textContent = titles[name]||name;
-  var icons = {roster:'👥',sessions:'📅',seats:'🪑',broadcast:'📣',loyalty:'⭐',files:'📁',inbox:'📥',settings:'⚙️',promos:'🏷️',results:'🏆',store:'🛒',live:'🔴'};
+  var icons = {roster:'👥',sessions:'📅',seats:'🪑',broadcast:'📣',loyalty:'⭐',files:'📁',inbox:'📥',settings:'⚙️',promos:'🏷️',results:'🏆',store:'🛒',live:'🔴',nsep:'🎬',nstips:'🥤'};
   document.querySelectorAll('.nav-item').forEach(function(n){
     if (n.textContent.trim().indexOf(icons[name]) >= 0) n.classList.add('active');
   });
   if (name === 'store' && window.renderStore) renderStore();
   if (name === 'live' && window.renderAdminLive) renderAdminLive();
+  if (name === 'nsep' && window.nsRenderEps) nsRenderEps();
+  if (name === 'nstips' && window.nsRenderTips) nsRenderTips();
   closeSidebar();
 }
 
@@ -1662,6 +1706,90 @@ function loadPurchases() {
   }).catch(function () { el.innerHTML = '<span style="color:var(--muted)">Could not load purchases.</span>'; });
 }
 function revokeAccess(id) { if (!confirm('Remove this person\'s access?')) return; WMStore.revoke(id).then(function () { showToast('Revoked'); loadPurchases(); }); }
+</script>
+<script src="nightshift-data.js"></script>
+<script>
+var NSEP = [];
+function nsRenderEps() {
+  WMNight.listAll().then(function (rows) { NSEP = rows.map(function (r) { return Object.assign({}, r); }); nsDrawEps(); })
+    .catch(function (e) { showToast('Could not load episodes: ' + e.message); });
+}
+function nsf(i, k, label, ph, type) {
+  var e = NSEP[i];
+  return '<div><label class="input-label">' + label + '</label><input class="field" ' + (type ? 'type="' + type + '" ' : '') + 'placeholder="' + (ph || '') + '" value="' + esc(e[k] == null ? '' : e[k]) + '" oninput="NSEP[' + i + '].' + k + '=this.value"></div>';
+}
+function nsDrawEps() {
+  var host = document.getElementById('nsep-list');
+  if (!NSEP.length) { host.innerHTML = '<p style="color:var(--muted);font-size:13px">No episodes yet. Add EP 1 and upload its video.</p>'; return; }
+  var col = { draft: 'var(--muted)', early: '#f2b84b', public: '#4fd1a5' };
+  host.innerHTML = NSEP.map(function (e, i) {
+    var st = ['draft:Draft (hidden)', 'early:Early (supporters)', 'public:Public (everyone)'].map(function (o) { var a = o.split(':'); return '<option value="' + a[0] + '"' + (e.status === a[0] ? ' selected' : '') + '>' + a[1] + '</option>'; }).join('');
+    var cov = e.cover_url ? '<img src="' + esc(e.cover_url) + '" alt="" style="width:54px;height:96px;object-fit:cover;border-radius:6px;border:1px solid var(--line)">' : '<div style="width:54px;height:96px;border-radius:6px;border:1px dashed var(--line)"></div>';
+    return '<div style="border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px;display:grid;grid-template-columns:54px 1fr;gap:12px">' + cov + '<div>'
+      + '<div class="ns-grid" style="display:grid;grid-template-columns:70px 2fr 80px 1.4fr;gap:8px;margin-bottom:8px">' + nsf(i, 'number', 'EP #', '7', 'number') + nsf(i, 'title', 'Title', 'Thursday') + nsf(i, 'length', 'Length', '1:36')
+      + '<div><label class="input-label">Status</label><select class="field" style="border-color:' + (col[e.status] || 'var(--line)') + '" onchange="NSEP[' + i + '].status=this.value">' + st + '</select></div></div>'
+      + '<div style="margin-bottom:8px"><label class="input-label">Teaser (one line, no spoilers)</label><input class="field" maxlength="200" placeholder="The new guy has a bad feeling about Thursday." value="' + esc(e.teaser || '') + '" oninput="NSEP[' + i + '].teaser=this.value"></div>'
+      + '<div class="ns-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">'
+      + '<div><label class="input-label">Video (.mp4)</label><input class="field" type="file" accept="video/mp4,video/webm" onchange="nsUpload(' + i + ',\'video\',this)"><div style="font-size:12px;color:var(--muted);margin-top:4px">' + (e.video_path ? '✓ ' + esc(e.video_path) : 'No video yet') + '</div></div>'
+      + '<div><label class="input-label">Cover (close-up frame)</label><input class="field" type="file" accept="image/jpeg,image/png,image/webp" onchange="nsUpload(' + i + ',\'cover\',this)"><div style="font-size:12px;color:var(--muted);margin-top:4px">' + (e.cover_url ? '✓ Cover set' : 'No cover yet') + '</div></div></div>'
+      + '<div class="actions-row"><button class="btn btn-primary btn-sm" onclick="nsSave(' + i + ')">Save</button><button class="btn btn-danger btn-sm" style="margin-left:auto" onclick="nsDel(' + i + ')">Delete</button></div></div></div>';
+  }).join('');
+}
+function nsAdd() { var n = NSEP.reduce(function (m, e) { return Math.max(m, +e.number || 0); }, 0) + 1; NSEP.push({ id: '', number: n, title: '', teaser: '', length: '', status: 'draft', video_path: '', cover_url: '' }); nsDrawEps(); }
+function nsSave(i) {
+  return WMNight.save(NSEP[i]).then(function (saved) { NSEP[i] = Object.assign({}, saved); showToast('Episode saved'); nsDrawEps(); return saved; })
+    .catch(function (e) { showToast('Not saved: ' + e.message); throw e; });
+}
+function nsUpload(i, kind, input) {
+  var f = input.files && input.files[0]; if (!f) return;
+  if (kind === 'video' && f.size > 50 * 1024 * 1024) { showToast('That video is over 50 MB. Export it smaller first.'); input.value = ''; return; }
+  var go = NSEP[i].id ? Promise.resolve(NSEP[i]) : nsSave(i);
+  showToast(kind === 'video' ? 'Uploading video…' : 'Uploading cover…');
+  go.then(function (ep) { return kind === 'video' ? WMNight.uploadVideo(ep.id, f) : WMNight.uploadCover(ep.id, f); })
+    .then(function (v) { if (kind === 'video') NSEP[i].video_path = v; else NSEP[i].cover_url = v; return nsSave(i); })
+    .catch(function (e) { showToast('Upload failed: ' + e.message); });
+}
+function nsDel(i) {
+  var e = NSEP[i]; if (!e.id) { NSEP.splice(i, 1); nsDrawEps(); return; }
+  if (!confirm('Delete EP ' + e.number + ' "' + e.title + '"? The video file stays in storage.')) return;
+  WMNight.remove(e.id).then(function () { NSEP.splice(i, 1); nsDrawEps(); showToast('Deleted'); }).catch(function (x) { showToast('Not deleted: ' + x.message); });
+}
+var NSTIPS = {};
+function nsRenderTips() {
+  WMNight.tipLinks().then(function (o) {
+    NSTIPS = o;
+    document.getElementById('nstip-list').innerHTML = [['t3', '$3'], ['t6', '$6'], ['t9', '$9'], ['custom', 'Custom amount']].map(function (t) {
+      var r = NSTIPS[t[0]] || (NSTIPS[t[0]] = { url: '', payment_link: '' });
+      return '<div class="ns-grid" style="display:grid;grid-template-columns:110px 2fr 1fr;gap:8px;align-items:end;margin-bottom:8px"><b style="padding-bottom:10px">' + t[1] + '</b>'
+        + '<div><label class="input-label">Stripe Payment Link</label><input class="field" type="url" placeholder="https://buy.stripe.com/…" value="' + esc(r.url || '') + '" oninput="NSTIPS.' + t[0] + '.url=this.value"></div>'
+        + '<div><label class="input-label">plink_… id</label><input class="field" placeholder="plink_…" value="' + esc(r.payment_link || '') + '" oninput="NSTIPS.' + t[0] + '.payment_link=this.value"></div></div>';
+    }).join('');
+  }).catch(function (e) { showToast('Could not load tip links: ' + e.message); });
+  nsLoadSupporters(); nsLoadPitches();
+}
+function nsSaveTips() { WMNight.saveTipLinks(NSTIPS).then(function () { showToast('Tip links saved'); }).catch(function (e) { showToast('Not saved: ' + e.message); }); }
+function nsLoadSupporters() {
+  var el = document.getElementById('ns-supporters');
+  WMNight.supporters().then(function (rows) {
+    el.innerHTML = rows.length ? rows.map(function (r) {
+      var p = r.profiles || {}, amt = r.total_cents ? '$' + (r.total_cents / 100).toFixed(2) : '';
+      return '<div style="display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)"><div style="flex:1"><b>' + esc(p.name || p.email || 'Member') + '</b> <span style="color:var(--muted)">' + esc(p.email || '') + '</span><div style="color:var(--muted);font-size:12px">' + esc([amt, r.tips ? r.tips + ' tip' + (r.tips > 1 ? 's' : '') : '', r.source, String(r.last_tip_at || '').slice(0, 10)].filter(Boolean).join(' · ')) + '</div></div><button class="btn btn-ghost btn-sm" onclick="nsRevoke(\'' + esc(r.user_id) + '\')">Remove</button></div>';
+    }).join('') : '<span style="color:var(--muted)">No supporters yet.</span>';
+  }).catch(function () { el.innerHTML = '<span style="color:var(--muted)">Could not load supporters.</span>'; });
+}
+function nsGrant() { var i = document.getElementById('ns-grant-email'); WMNight.grantSupporter(i.value).then(function () { showToast('Early episodes unlocked'); i.value = ''; nsLoadSupporters(); }).catch(function (e) { showToast(e.message); }); }
+function nsRevoke(id) { if (!confirm('Remove early access for this person?')) return; WMNight.revokeSupporter(id).then(function () { showToast('Removed'); nsLoadSupporters(); }); }
+function nsLoadPitches() {
+  var el = document.getElementById('ns-pitches'), badge = document.getElementById('ns-pitch-badge');
+  WMNight.pitches().then(function (rows) {
+    if (badge) { badge.textContent = rows.length; badge.style.display = rows.length ? '' : 'none'; }
+    el.innerHTML = rows.length ? rows.map(function (r) {
+      return '<div style="padding:10px 0;border-bottom:1px solid var(--line)"><div style="display:flex;gap:10px"><b style="flex:1">' + esc(r.name) + ' <span style="color:var(--muted);font-weight:400">· ' + esc(r.kind || '') + '</span></b><button class="btn btn-ghost btn-sm" onclick="nsDelPitch(\'' + esc(r.id) + '\')">Remove</button></div>'
+        + '<div style="color:var(--muted);margin-top:4px">Buys: ' + esc(r.buys || '—') + '</div><div style="margin-top:2px">' + esc(r.deal || '') + '</div><div style="color:var(--muted);font-size:12px;margin-top:4px">' + esc(r.handle || 'No handle') + ' · ' + esc(String(r.created_at || '').slice(0, 10)) + '</div></div>';
+    }).join('') : '<span style="color:var(--muted)">No pitches yet.</span>';
+  }).catch(function () { el.innerHTML = '<span style="color:var(--muted)">Could not load pitches.</span>'; });
+}
+function nsDelPitch(id) { if (!confirm('Remove this pitch?')) return; WMNight.removePitch(id).then(function () { showToast('Removed'); nsLoadPitches(); }); }
 </script>
 <script src="results-admin.js"></script>
 <script src="counter.js"></script>

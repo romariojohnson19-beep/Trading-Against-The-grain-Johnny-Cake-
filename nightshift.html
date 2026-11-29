@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Night Shift | Animated Series</title>
+<meta name="description" content="Night Shift: an animated 16+ comedy about a gas station at 3 AM. Watch every episode, some before they hit social.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: dry, deadpan, 3 AM. The cashier doesn't care; the page barely does either (but it's polished).
+   IDEA: the page is the store itself: a neon sign, a row of glowing cooler doors, a receipt at the bottom.
+   PICTURE: the cashier-POV store backdrop under a flickering OPEN 24 HRS sign; episodes live behind cooler glass.
+   COLOUR and TYPE: night aubergine ground, fluorescent green glow, Rory's vest red as the one accent. Bungee (store-sign) + Work Sans.
+   LAYOUT: phone first. Sign, latest episode, cooler doors, the crew, the receipt. Same night palette in both themes. */
+:root{color-scheme:dark;--bg:#16121b;--bg2:#1f1a26;--glass:#26312c;--ink:#ece9e2;--dim:#a69fae;--glow:#c9ee8c;--red:#d9473b;--line:#3a3342}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--glow)}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1,h2,.sign{font-family:Bungee,Impact,sans-serif;font-weight:400;line-height:1.05;text-wrap:balance;margin:0}
+h2{font-size:clamp(26px,4vw,36px);margin-bottom:18px}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--glow);outline-offset:3px}
+
+/* hero */
+.hero{position:relative;min-height:min(92vh,860px);display:grid;align-items:end;overflow:hidden;background:#0c0a0f}
+.hero img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;opacity:.55}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(22,18,27,.2) 0%,rgba(22,18,27,.05) 35%,var(--bg) 92%)}
+.hero .inner{position:relative;z-index:1;padding:0 max(5vw,16px) clamp(28px,6vw,72px);max-width:1240px;margin:0 auto;width:100%}
+.open{display:inline-block;font-family:Bungee,sans-serif;font-size:15px;color:var(--red);border:2px solid var(--red);border-radius:8px;padding:4px 10px;margin-bottom:16px;
+  text-shadow:0 0 8px rgba(217,71,59,.8);box-shadow:0 0 14px rgba(217,71,59,.45),inset 0 0 10px rgba(217,71,59,.3);animation:buzz 6s infinite}
+@keyframes buzz{0%,92%,100%{opacity:1}93%{opacity:.35}94%{opacity:1}96%{opacity:.5}97%{opacity:1}}
+.sign{font-size:clamp(52px,12vw,120px);color:var(--glow);text-shadow:0 0 18px rgba(201,238,140,.55),0 0 2px #fff}
+.bio{font-size:clamp(17px,2vw,20px);max-width:34ch;margin:14px 0 22px;color:var(--ink)}
+.bio span{display:block;color:var(--dim)}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.btn{min-height:48px;padding:0 20px;border-radius:12px;border:0;background:var(--glow);color:#16121b;font-weight:600;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+
+/* cooler doors */
+.doors{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 12px}
+.doors .door{flex:none;width:clamp(200px,60vw,240px);scroll-snap-align:start}
+.door{position:relative;border:0;padding:0;text-align:left;color:var(--ink);background:#2c3a34;border-radius:14px;overflow:hidden;
+  box-shadow:inset 0 0 0 6px #3d4a44,0 8px 28px rgba(0,0,0,.45),0 0 24px rgba(201,238,140,.08)}
+.door .still{display:block;width:100%;aspect-ratio:9/12;object-fit:cover;object-position:50% 20%;filter:saturate(.9)}
+.door::before{content:"";position:absolute;inset:6px;border-radius:9px;z-index:1;pointer-events:none;
+  background:linear-gradient(115deg,rgba(255,255,255,.16) 0%,rgba(255,255,255,0) 28%,rgba(255,255,255,0) 60%,rgba(201,238,140,.10) 100%)}
+.door::after{content:"";position:absolute;right:14px;top:26%;width:6px;height:64px;border-radius:4px;background:#8f9c95;z-index:1}
+.door .meta{position:relative;z-index:2;padding:12px 14px 14px;background:linear-gradient(0deg,#141b18 60%,rgba(20,27,24,.85))}
+.door .n{font-family:Bungee,sans-serif;font-size:13px;color:var(--glow)}
+.door .t{font-family:Bungee,sans-serif;font-size:19px;line-height:1.1;margin:2px 0 6px}
+.door .d{font-size:14px;color:var(--dim)}
+.door .len{position:absolute;z-index:2;top:14px;left:14px;background:rgba(22,18,27,.82);color:var(--ink);font-size:13px;padding:2px 8px;border-radius:6px}
+.door .tag{position:absolute;z-index:2;top:14px;right:14px;background:var(--red);color:#fff;font-size:13px;font-weight:600;padding:2px 8px;border-radius:6px}
+.door.locked .still{filter:blur(3px) brightness(.55)}
+.door .lock{position:absolute;z-index:2;left:50%;top:34%;transform:translate(-50%,-50%);background:rgba(22,18,27,.88);border:1.5px solid var(--glow);color:var(--glow);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;white-space:nowrap}
+.empty{color:var(--dim);padding:20px 0}
+.door:hover .still,.door:focus-visible .still{filter:saturate(1.1) brightness(1.08)}
+.note{font-size:13px;color:var(--dim);margin-top:14px}
+
+/* crew */
+.crew{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px}
+.card{flex:none;width:200px;scroll-snap-align:start;background:var(--bg2);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.card .ph{height:190px;display:flex;align-items:flex-end;justify-content:center;background:radial-gradient(120% 90% at 50% 100%,#2d3a33 0%,var(--bg2) 70%)}
+.card .ph img{max-height:180px;max-width:90%}
+.card b{display:block;font-family:Bungee,sans-serif;font-weight:400;font-size:18px;padding:12px 14px 2px}
+.card p{margin:0;padding:0 14px 14px;font-size:14px;color:var(--dim)}
+.nav{display:flex;gap:8px;margin-top:10px}
+.nav button{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:transparent;color:var(--ink);font-size:18px}
+
+/* receipt footer */
+.receipt{max-width:420px;margin:0 auto;background:#efeadd;color:#26222b;border-radius:4px;padding:26px 24px 30px;font:15px/1.6 "Courier New",monospace;
+  -webkit-mask:radial-gradient(circle 6px at 8px 100%,#0000 98%,#000) -8px 0/16px 100% repeat-x;mask:radial-gradient(circle 6px at 8px 100%,#0000 98%,#000) -8px 0/16px 100% repeat-x}
+.receipt .r{display:flex;justify-content:space-between;gap:10px}
+.receipt hr{border:0;border-top:1.5px dashed #9a948a;margin:12px 0}
+.receipt a{color:#26222b;font-weight:700}
+.receipt .c{text-align:center}
+.foot{text-align:center;color:var(--dim);font-size:13px;padding:0 16px 40px}
+
+/* player + gate */
+.over{position:fixed;inset:0;z-index:20;background:rgba(10,8,13,.94);display:none;place-items:center;padding:16px}
+.over.on{display:grid}
+.player{width:min(420px,100%);max-height:92vh;display:grid;gap:12px}
+.player video,.player img{width:100%;max-height:78vh;aspect-ratio:9/16;object-fit:contain;background:#000;border-radius:14px}
+.player .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.player .row b{font-family:Bungee,sans-serif;font-weight:400;font-size:18px}
+.x{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:transparent;color:var(--ink);font-size:20px}
+.gate{text-align:center;max-width:360px}
+.gate .sign{font-size:clamp(48px,14vw,84px);margin-bottom:10px}
+.gate p{color:var(--dim);margin:0 0 22px}
+.gate .btn{font-size:17px}
+.jar{display:grid;grid-template-columns:auto 1fr;gap:clamp(16px,4vw,40px);align-items:center;background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,3vw,32px)}
+.can{width:84px;height:140px;border-radius:14px 14px 10px 10px;background:linear-gradient(90deg,#9e2a22,var(--red) 45%,#f07a6e 55%,var(--red) 70%,#8e241d);position:relative;box-shadow:0 10px 26px rgba(0,0,0,.4)}
+.can::before{content:"";position:absolute;left:8px;right:8px;top:-8px;height:12px;border-radius:50%;background:#c9c4bb}
+.can::after{content:"SODA";position:absolute;inset:0;display:grid;place-items:center;font-family:Bungee,sans-serif;color:#fff;font-size:15px;writing-mode:vertical-rl;letter-spacing:2px}
+.amts{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 6px}
+.amts button{min-height:48px;padding:0 18px;border-radius:12px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font-weight:600}
+.amts button[aria-pressed=true]{background:var(--glow);color:#16121b;border-color:var(--glow)}
+.form{display:grid;gap:14px;max-width:560px}
+.form label{display:grid;gap:6px;font-weight:500}
+.form input,.form select,.form textarea{font:16px "Work Sans",sans-serif;color:var(--ink);background:#120f16;border:1.5px solid var(--line);border-radius:10px;padding:12px;min-height:48px}
+.form textarea{min-height:96px;resize:vertical}
+.ok{display:none;background:#1d2a22;border:1px solid #3e5a46;border-radius:12px;padding:14px}
+.ok.on{display:block}
+.lede{color:var(--dim);max-width:52ch;margin:-6px 0 18px}
+@media(max-width:600px){.jar{grid-template-columns:1fr;justify-items:start}}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.open{animation:none}}
+</style>
+</head>
+<body>
+
+<section class="hero" aria-label="Night Shift">
+  <img class="bg" src="media/nightshift/store.jpg" alt="">
+  <div class="inner">
+    <div class="open">OPEN 24 HRS</div>
+    <h1 class="sign">Night Shift</h1>
+    <p class="bio">Just a regular gas station at 3 AM.<span>Rory doesn't get paid enough for this.</span></p>
+    <div class="cta">
+      <button class="btn" id="latest" type="button">▶ Watch an episode</button>
+      <a class="btn ghost" href="#episodes">All episodes</a>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="episodes">
+  <h2>Pick a door</h2>
+  <div class="doors" id="doors"></div>
+  <div class="nav"><button type="button" id="dprev" aria-label="Previous episodes">‹</button><button type="button" id="dnext" aria-label="More episodes">›</button></div>
+  <p class="note" id="doornote"></p>
+</section>
+
+<section class="band" aria-labelledby="crewh">
+  <h2 id="crewh">The night crew</h2>
+  <div class="crew" id="crew"></div>
+  <div class="nav"><button type="button" id="prev" aria-label="Previous">‹</button><button type="button" id="next" aria-label="Next">›</button></div>
+</section>
+
+<section class="band" aria-labelledby="tiph">
+  <div class="jar">
+    <div class="can" aria-hidden="true"></div>
+    <div>
+      <h2 id="tiph" style="margin-bottom:6px">Buy the crew a soda</h2>
+      <p class="lede" style="margin:0">Rory's on double overtime with no overtime pay. Tips keep the lights flickering and new episodes coming.</p>
+      <div class="amts" id="amts"><button type="button" aria-pressed="true">$3</button><button type="button" aria-pressed="false">$6</button><button type="button" aria-pressed="false">$9</button><button type="button" aria-pressed="false" data-custom>Custom</button></div>
+      <button class="btn" type="button" id="tip">Tip the crew</button>
+      <p class="note" id="tipnote">Signed-in tippers unlock new episodes before they hit TikTok and Instagram.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="subh">
+  <h2 id="subh">Put your character in the store</h2>
+  <p class="lede">Every night somebody weird walks in. Pitch yours. The best ones show up in a future episode.</p>
+  <form class="form" id="sub" novalidate>
+    <label>Character name<input id="cn" required maxlength="40" placeholder="Gary the Ghost"></label>
+    <label>What are they?<select id="ck"><option>Monster</option><option>Ghost</option><option>Alien</option><option>Time traveler</option><option>Just a guy</option><option>Something worse</option></select></label>
+    <label>What do they buy at 3 AM?<input id="cb" maxlength="60" placeholder="Twelve hot dogs and a lottery ticket"></label>
+    <label>Their deal, in a sentence or two<textarea id="cd" maxlength="280" placeholder="Haunts the restroom. Won't say why."></textarea></label>
+    <label>Your @ (so we can credit you)<input id="ch" maxlength="40" placeholder="@yourhandle"></label>
+    <button class="btn" type="submit">Send it in</button>
+    <div class="ok" id="ok" role="status"></div>
+  </form>
+</section>
+
+<section class="band">
+  <div class="receipt" aria-label="Receipt">
+    <div class="c"><b>NIGHT SHIFT</b><br>STORE #0300 · REGISTER 1</div>
+    <hr>
+    <div class="r"><span>New episodes</span><span>WEEKLY</span></div>
+    <div class="r"><span>Cashier's enthusiasm</span><span>$0.00</span></div>
+    <div class="r"><span>Overtime pay</span><span>DENIED</span></div>
+    <hr>
+    <div class="r"><span>Instagram</span><a href="https://www.instagram.com/nightshift.toon/">@nightshift.toon</a></div>
+    <div class="r"><span>TikTok</span><a href="https://www.tiktok.com/@johnnycrowtrades">@johnnycrowtrades</a></div>
+    <hr>
+    <div class="c">ALSO OPEN LATE:<br><a href="https://smartmoneystore.com/">Trading lessons with Johnny Crow →</a></div>
+    <hr>
+    <div class="c">16+ · NO REFUNDS · NO REGRETS</div>
+  </div>
+</section>
+<p class="foot">Night Shift is an animated comedy. Any resemblance to your actual job is your problem.</p>
+
+<div class="over" id="gate" role="dialog" aria-modal="true" aria-labelledby="gt">
+  <div class="gate">
+    <div class="sign" id="gt">Night Shift</div>
+    <p>Dark comedy for ages 16+. Death works deliveries. Nobody gets paid enough.</p>
+    <button class="btn" id="enter" type="button">16+ · Enter the store</button>
+  </div>
+</div>
+
+<div class="over" id="play" role="dialog" aria-modal="true" aria-label="Episode player">
+  <div class="player">
+    <div class="row"><b id="pt"></b><button class="x" id="close" type="button" aria-label="Close">✕</button></div>
+    <div id="pm"></div>
+    <div class="row"><span id="pn" class="note" style="margin:0"></span><button class="btn ghost" id="nx" type="button">Next door ›</button></div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" crossorigin="anonymous" onerror="window.WMSUPA_FAIL=1"></script>
+<script src="cloud.js"></script>
+<script src="auth.js"></script>
+<script src="nightshift-data.js"></script>
+<script>
+{
+const CREW=[
+ ['rory','Rory','Cashier. Unbothered. Underpaid.'],['mort','Mort','Death. Side gig: deliveries.'],
+ ['vlad','Vlad',"Vampire regular. Hasn't bled since 1724."],['chad','Chadwick','From 2045. Missed Bitcoin. Twice.'],
+ ['dale','Dale','The new guy. Robbed the place last week.'],['xylok','Xylok','Fourteen eyes. Leaves five-star reviews.'],
+ ['cyclops','The Cyclops','Very polite. Always in line.']
+];
+const $=id=>document.getElementById(id);
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=v=>{try{const u=new URL(v,location.href);return /^https?:$/.test(u.protocol)?u.href:''}catch(e){return ''}};
+let EPS=[], cur=0, LINKS={};
+$('crew').innerHTML=CREW.map(c=>`<div class="card"><div class="ph"><img src="media/nightshift/${c[0]}.webp" alt="${c[1]}" loading="lazy"></div><b>${c[1]}</b><p>${c[2]}</p></div>`).join('');
+function drawDoors(){
+  if(!EPS.length){$('doors').innerHTML='<p class="empty">The lights are on. Episodes are on their way.</p>';return}
+  const newest=EPS.filter(e=>e.status==='public').slice(-1)[0];
+  $('doors').innerHTML=EPS.map((e,i)=>{const cov=safeUrl(e.cover_url);
+    const tag=e.status==='early'?'<span class="tag">Early</span>':(newest&&e.id===newest.id?'<span class="tag">New</span>':'');
+    return `<button class="door${e.locked?' locked':''}" type="button" data-i="${i}" aria-label="Episode ${esc(e.number)}: ${esc(e.title)}${e.locked?' (supporters only)':''}">
+    ${cov?`<img class="still" src="${esc(cov)}" alt="" loading="lazy">`:'<span class="still" style="display:block;background:#202a25"></span>'}
+    ${e.length?`<span class="len">${esc(e.length)}</span>`:''}${tag}${e.locked?'<span class="lock">🔒 Supporters first</span>':''}
+    <span class="meta" style="display:block"><span class="n">EP ${esc(e.number)}</span><span class="t" style="display:block">${esc(e.title)}</span><span class="d">${esc(e.teaser)}</span></span></button>`}).join('');
+  const early=EPS.filter(e=>e.locked).length;
+  $('doornote').textContent=early?`${early} episode${early>1?'s are':' is'} out early for supporters. Buy the crew a soda to watch now.`:'';
+}
+function open(i){
+  cur=(i+EPS.length)%EPS.length; const e=EPS[cur];
+  $('pt').textContent=`EP ${e.number} · ${e.title}`;
+  const cov=safeUrl(e.cover_url);
+  if(e.locked){
+    $('pm').innerHTML=`${cov?`<img src="${esc(cov)}" alt="" style="filter:blur(6px) brightness(.5)">`:''}`;
+    $('pn').innerHTML='Supporters see this one first. <a href="#tiph">Buy the crew a soda</a> to unlock it.';
+  } else {
+    $('pm').innerHTML='<p class="note">Loading…</p>'; $('pn').textContent=e.teaser||'';
+    WMNight.videoUrl(e).then(u=>{ if(EPS[cur]!==e) return; if(!u){$('pm').innerHTML='<p class="note">This one is still in the edit bay. Check back soon.</p>';return} const v=document.createElement('video'); v.controls=true; v.playsInline=true; v.autoplay=true; if(cov) v.poster=cov; v.src=u; $('pm').innerHTML=''; $('pm').appendChild(v); })
+      .catch(()=>{ $('pm').innerHTML='<p class="note">This episode is locked right now.</p>'; });
+  }
+  $('play').classList.add('on'); $('close').focus();
+}
+function close(){ const v=$('pm').querySelector('video'); if(v) v.pause(); $('play').classList.remove('on'); }
+$('doors').addEventListener('click',ev=>{const b=ev.target.closest('.door'); if(b) open(+b.dataset.i)});
+$('latest').addEventListener('click',()=>{ if(!EPS.length) return; let i=EPS.length-1; while(i>0&&EPS[i].locked) i--; open(i); });
+$('close').addEventListener('click',close);
+$('nx').addEventListener('click',()=>open(cur+1));
+$('play').addEventListener('click',ev=>{if(ev.target.id==='play') close()});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape') close()});
+const doors=$('doors'), dstep=()=>(doors.querySelector('.door')||{offsetWidth:220}).offsetWidth+14;
+$('dprev').addEventListener('click',()=>doors.scrollBy({left:-dstep(),behavior:'smooth'}));
+$('dnext').addEventListener('click',()=>doors.scrollBy({left:dstep(),behavior:'smooth'}));
+const crew=$('crew'), step=()=>crew.querySelector('.card').offsetWidth+14;
+$('prev').addEventListener('click',()=>crew.scrollBy({left:-step(),behavior:'smooth'}));
+$('next').addEventListener('click',()=>crew.scrollBy({left:step(),behavior:'smooth'}));
+// tips
+const amts=$('amts'), IDS={'$3':'t3','$6':'t6','$9':'t9'};
+amts.addEventListener('click',ev=>{const b=ev.target.closest('button'); if(!b) return; amts.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false')); if(b.hasAttribute('data-custom')) $('tipnote').textContent='You pick the amount on the next screen.';});
+$('tip').addEventListener('click',()=>{
+  const p=amts.querySelector('[aria-pressed=true]'); const id=p.hasAttribute('data-custom')?'custom':IDS[p.textContent];
+  const url=WMNight.tipUrl(LINKS[id]);
+  if(!url){$('tipnote').textContent='The tip jar opens soon.';return}
+  const u=window.WMAuth&&WMAuth.user();
+  if(!u){$('tipnote').innerHTML='Sign in first so your tip unlocks the early episodes. <a href="#" id="tipsign">Sign in</a> · <a href="'+esc(url)+'" rel="noopener">Tip without unlocking</a>';
+    $('tipsign').addEventListener('click',e=>{e.preventDefault(); WMAuth.openModal({mode:'signin',redirect:'nightshift.html#tiph'})}); return}
+  location.href=url;
+});
+// pitches
+$('sub').addEventListener('submit',ev=>{ev.preventDefault(); const ok=$('ok'); ok.classList.add('on');
+  WMNight.pitch({name:$('cn').value,kind:$('ck').value,buys:$('cb').value,deal:$('cd').value,handle:$('ch').value})
+   .then(()=>{ok.textContent='Got it. Your character is in the pile on the counter. If they make an episode, we will credit you.'; $('sub').reset()})
+   .catch(e=>{ok.textContent=e.message||'That did not send. Try again in a minute.'})});
+// 16+
+let seen=false; try{seen=localStorage.getItem('ns16')==='1'}catch(e){}
+if(!seen){$('gate').classList.add('on'); $('enter').focus();}
+$('enter').addEventListener('click',()=>{try{localStorage.setItem('ns16','1')}catch(e){} $('gate').classList.remove('on')});
+// load
+WMNight.ready().then(()=>Promise.all([WMNight.episodes(),WMNight.tipLinks()])).then(r=>{EPS=r[0]; LINKS=r[1]; drawDoors();
+  if(new URLSearchParams(location.search).get('tip')==='thanks'){$('tipnote').textContent='Thank you. The crew is drinking your soda. Early episodes are unlocked on this account.'; location.hash='tiph'}})
+ .catch(()=>{EPS=[]; drawDoors()});
+}
+</script>
+</body>
+</html>

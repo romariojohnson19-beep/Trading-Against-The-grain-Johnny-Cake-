@@ -1,4 +1,4 @@
-// Stripe → Wingman. Activates a seat when someone pays, moves them up the loyalty ladder on every
+// Stripe → Wingman. Records Night Shift tips (supporters unlock early episodes), activates a seat when someone pays, moves them up the loyalty ladder on every
 // weekly renewal (and re-prices their subscription), and pauses the seat when the subscription ends.
 //
 // Deploy:  supabase functions deploy stripe-webhook --no-verify-jwt
@@ -49,6 +49,24 @@ Deno.serve(async (req) => {
     switch (event.type) {
       case "checkout.session.completed": {
         const s = event.data.object as Stripe.Checkout.Session;
+        // Night Shift tips: a payment on one of the four tip links makes the signed-in tipper a supporter,
+        // which unlocks the early episodes on nightshift.html (see supabase/nightshift.sql).
+        if (s.mode === "payment" && s.client_reference_id && s.payment_link) {
+          const tipLink = typeof s.payment_link === "string" ? s.payment_link : (s.payment_link as { id: string }).id;
+          const { data: tip } = await db.from("ns_tip_links").select("id").eq("payment_link", tipLink).maybeSingle();
+          if (tip) {
+            const { data: cur } = await db.from("ns_supporters").select("total_cents,tips")
+              .eq("user_id", s.client_reference_id).maybeSingle();
+            await db.from("ns_supporters").upsert({
+              user_id: s.client_reference_id,
+              total_cents: (cur?.total_cents ?? 0) + (s.amount_total ?? 0),
+              tips: (cur?.tips ?? 0) + 1,
+              source: "stripe",
+              last_tip_at: new Date().toISOString(),
+            });
+            break;
+          }
+        }
         // One-time store purchases (book, indicators…): record them against the account, matched by payment link.
         if (s.mode === "payment" && s.client_reference_id && s.payment_link) {
           const plink = typeof s.payment_link === "string" ? s.payment_link : (s.payment_link as { id: string }).id;
