@@ -119,3 +119,18 @@ insert into public.ns_episodes (id, number, title, teaser, length, status, cover
  ('ep8',8,'Spare Parts','Mort has a problem. Nobody say anything.','1:24','early','media/nightshift/covers/ep8.jpg'),
  ('ep9',9,'Secret Shopper','Corporate is sending someone. Act normal.','1:44','early','media/nightshift/covers/ep9.jpg')
 on conflict (id) do nothing;
+
+-- ───────────── character art uploads (added Nov 30) ─────────────
+-- A pitch can carry one picture of the character. Bucket is PRIVATE: anyone can upload a new file under pitches/,
+-- nobody can list, read, overwrite or delete except you (admin). Max 5 MB, images only.
+alter table public.ns_pitches add column if not exists image_path text not null default '' check (char_length(image_path) <= 200);
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+  values ('ns-pitch-art', 'ns-pitch-art', false, 5242880, array['image/png','image/jpeg','image/webp','image/gif'])
+  on conflict (id) do update set public = false, file_size_limit = 5242880, allowed_mime_types = array['image/png','image/jpeg','image/webp','image/gif'];
+drop policy if exists ns_art_insert on storage.objects;
+create policy ns_art_insert on storage.objects for insert to anon, authenticated
+  with check (bucket_id = 'ns-pitch-art' and name like 'pitches/%' and position('..' in name) = 0);
+drop policy if exists ns_art_admin on storage.objects;
+create policy ns_art_admin on storage.objects for all to authenticated
+  using (bucket_id = 'ns-pitch-art' and public.is_admin())
+  with check (bucket_id = 'ns-pitch-art' and public.is_admin());

@@ -61,13 +61,32 @@
       if (u) { url.searchParams.set('client_reference_id', u.id); if (u.email) url.searchParams.set('prefilled_email', u.email); }
       return url.href;
     },
-    pitch: function (p) {
+    pitch: function (p, file) {
       var row = { name: String(p.name || '').trim().slice(0, 40), kind: String(p.kind || '').slice(0, 30), buys: String(p.buys || '').slice(0, 60),
         deal: String(p.deal || '').slice(0, 280), handle: String(p.handle || '').slice(0, 40) };
       if (!row.name) return Promise.reject(new Error('Give your character a name first.'));
-      if (cloud()) return sb().from('ns_pitches').insert(row).then(ok);
+      var ext = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif' };
+      if (file) {
+        if (!ext[file.type]) return Promise.reject(new Error('Pictures must be PNG, JPG, WEBP or GIF.'));
+        if (file.size > 5 * 1024 * 1024) return Promise.reject(new Error('That picture is over 5 MB. Try a smaller one.'));
+      }
+      if (cloud()) {
+        var up = Promise.resolve('');
+        if (file) {
+          var id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2);
+          var path = 'pitches/' + id + '.' + ext[file.type];
+          up = sb().storage.from('ns-pitch-art').upload(path, file, { contentType: file.type, upsert: false })
+            .then(function (r) { if (r.error) throw new Error('The picture did not upload. Try again, or send it without one.'); return path; });
+        }
+        return up.then(function (path) { row.image_path = path; return sb().from('ns_pitches').insert(row).then(ok); });
+      }
       var all = ls('ns_pitches', []); row.id = 'p' + Date.now(); row.created_at = new Date().toISOString(); all.unshift(row); lw('ns_pitches', all);
       return Promise.resolve();
+    },
+    /* signed, 1-hour link to a pitch picture (admin only: the bucket is private) */
+    pitchArt: function (path) {
+      if (!path || !cloud()) return Promise.resolve('');
+      return sb().storage.from('ns-pitch-art').createSignedUrl(path, 3600).then(function (r) { return (r.data && r.data.signedUrl) || ''; });
     },
 
     /* ── admin ── */
@@ -121,8 +140,9 @@
       if (cloud()) return sb().from('ns_pitches').select('*').order('created_at', { ascending: false }).limit(300).then(ok);
       return Promise.resolve(ls('ns_pitches', []));
     },
-    removePitch: function (id) {
-      if (cloud()) return sb().from('ns_pitches').delete().eq('id', id).then(ok);
+    removePitch: function (id, path) {
+      if (cloud()) return (path ? sb().storage.from('ns-pitch-art').remove([path]) : Promise.resolve())
+        .then(function () { return sb().from('ns_pitches').delete().eq('id', id).then(ok); });
       lw('ns_pitches', ls('ns_pitches', []).filter(function (x) { return x.id !== id; })); return Promise.resolve();
     }
   };

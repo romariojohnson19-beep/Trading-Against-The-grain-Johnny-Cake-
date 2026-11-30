@@ -101,6 +101,7 @@ button{font:inherit;cursor:pointer}
 .form label{display:grid;gap:6px;font-weight:500}
 .form input,.form select,.form textarea{font:16px "Work Sans",sans-serif;color:var(--ink);background:#120f16;border:1.5px solid var(--line);border-radius:10px;padding:12px;min-height:48px}
 .form textarea{min-height:96px;resize:vertical}
+.form input[type=file]{padding:10px;min-height:0}
 .ok{display:none;background:#1d2a22;border:1px solid #3e5a46;border-radius:12px;padding:14px}
 .ok.on{display:block}
 .lede{color:var(--dim);max-width:52ch;margin:-6px 0 18px}
@@ -150,7 +151,7 @@ button{font:inherit;cursor:pointer}
   </div>
 </section>
 
-<section class="band" aria-labelledby="subh">
+<section class="band" id="character" aria-labelledby="subh">
   <h2 id="subh">Put your character in the store</h2>
   <p class="lede">Every night somebody weird walks in. Pitch yours. The best ones show up in a future episode.</p>
   <form class="form" id="sub" novalidate>
@@ -159,6 +160,8 @@ button{font:inherit;cursor:pointer}
     <label>What do they buy at 3 AM?<input id="cb" maxlength="60" placeholder="Twelve hot dogs and a lottery ticket"></label>
     <label>Their deal, in a sentence or two<textarea id="cd" maxlength="280" placeholder="Haunts the restroom. Won't say why."></textarea></label>
     <label>Your @ (so we can credit you)<input id="ch" maxlength="40" placeholder="@yourhandle"></label>
+    <label>A picture of them (optional)<input id="ci" type="file" accept="image/png,image/jpeg,image/webp,image/gif"><span class="note" style="margin:0">Your drawing, a sketch, a photo of a doodle. PNG, JPG, WEBP or GIF, up to 5 MB. Only the crew sees it.</span></label>
+    <img id="cprev" alt="Your character" style="display:none;max-width:180px;max-height:240px;border-radius:10px;border:1.5px solid var(--line)">
     <button class="btn" type="submit">Send it in</button>
     <div class="ok" id="ok" role="status"></div>
   </form>
@@ -268,9 +271,13 @@ $('tip').addEventListener('click',()=>{
   location.href=url;
 });
 // pitches
-$('sub').addEventListener('submit',ev=>{ev.preventDefault(); const ok=$('ok'); ok.classList.add('on');
-  WMNight.pitch({name:$('cn').value,kind:$('ck').value,buys:$('cb').value,deal:$('cd').value,handle:$('ch').value})
-   .then(()=>{ok.textContent='Got it. Your character is in the pile on the counter. If they make an episode, we will credit you.'; $('sub').reset()})
+$('ci').addEventListener('change',()=>{const f=$('ci').files[0],im=$('cprev'); if(im.src.startsWith('blob:'))URL.revokeObjectURL(im.src);
+  if(f&&/^image\//.test(f.type)){im.src=URL.createObjectURL(f); im.style.display='block'} else {im.removeAttribute('src'); im.style.display='none'}});
+$('sub').addEventListener('submit',ev=>{ev.preventDefault(); const ok=$('ok'), btn=$('sub').querySelector('button[type=submit]'); ok.classList.add('on');
+  ok.textContent='Sending…'; btn.disabled=true;
+  WMNight.pitch({name:$('cn').value,kind:$('ck').value,buys:$('cb').value,deal:$('cd').value,handle:$('ch').value}, $('ci').files[0]||null)
+   .then(()=>{ok.textContent='Got it. Your character is in the pile on the counter. If they make an episode, we will credit you.'; $('sub').reset(); $('ci').dispatchEvent(new Event('change'))})
+   .finally(()=>{btn.disabled=false})
    .catch(e=>{ok.textContent=e.message||'That did not send. Try again in a minute.'})});
 // 16+
 let seen=false; try{seen=localStorage.getItem('ns16')==='1'}catch(e){}

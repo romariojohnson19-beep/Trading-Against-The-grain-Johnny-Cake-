@@ -1784,12 +1784,16 @@ function nsLoadPitches() {
   WMNight.pitches().then(function (rows) {
     if (badge) { badge.textContent = rows.length; badge.style.display = rows.length ? '' : 'none'; }
     el.innerHTML = rows.length ? rows.map(function (r) {
-      return '<div style="padding:10px 0;border-bottom:1px solid var(--line)"><div style="display:flex;gap:10px"><b style="flex:1">' + esc(r.name) + ' <span style="color:var(--muted);font-weight:400">· ' + esc(r.kind || '') + '</span></b><button class="btn btn-ghost btn-sm" onclick="nsDelPitch(\'' + esc(r.id) + '\')">Remove</button></div>'
+      return '<div style="padding:10px 0;border-bottom:1px solid var(--line)"><div style="display:flex;gap:10px"><b style="flex:1">' + esc(r.name) + ' <span style="color:var(--muted);font-weight:400">· ' + esc(r.kind || '') + '</span></b><button class="btn btn-ghost btn-sm" onclick="nsDelPitch(\'' + esc(r.id) + '\',\'' + esc(r.image_path || '') + '\')">Remove</button></div>'
+        + (r.image_path ? '<a class="ns-art" data-path="' + esc(r.image_path) + '" target="_blank" rel="noopener" style="display:inline-block;margin-top:6px"><img alt="Character art" style="max-width:140px;max-height:180px;border-radius:8px;border:1px solid var(--line)"></a>' : '')
         + '<div style="color:var(--muted);margin-top:4px">Buys: ' + esc(r.buys || '—') + '</div><div style="margin-top:2px">' + esc(r.deal || '') + '</div><div style="color:var(--muted);font-size:12px;margin-top:4px">' + esc(r.handle || 'No handle') + ' · ' + esc(String(r.created_at || '').slice(0, 10)) + '</div></div>';
     }).join('') : '<span style="color:var(--muted)">No pitches yet.</span>';
+    Array.prototype.forEach.call(el.querySelectorAll('.ns-art'), function (a) {
+      WMNight.pitchArt(a.getAttribute('data-path')).then(function (u) { if (u) { a.href = u; a.firstChild.src = u; } else a.style.display = 'none'; });
+    });
   }).catch(function () { el.innerHTML = '<span style="color:var(--muted)">Could not load pitches.</span>'; });
 }
-function nsDelPitch(id) { if (!confirm('Remove this pitch?')) return; WMNight.removePitch(id).then(function () { showToast('Removed'); nsLoadPitches(); }); }
+function nsDelPitch(id, path) { if (!confirm('Remove this pitch?')) return; WMNight.removePitch(id, path).then(function () { showToast('Removed'); nsLoadPitches(); }); }
 </script>
 <script src="results-admin.js"></script>
 <script src="counter.js"></script>
