@@ -27,6 +27,7 @@
   });
 
   var BUNDLE = L.bundle || '';
+  document.querySelectorAll('[data-has-bundle]').forEach(function (el) { el.hidden = !BUNDLE; }); // Volume 2 shows only when its payment link exists
   document.querySelectorAll('[data-buy-bundle]').forEach(function (el) {
     el.setAttribute('href', BUNDLE || 'store.html#book-bundle'); if (BUNDLE) el.setAttribute('rel', 'noopener');
   });
@@ -60,6 +61,8 @@
       si.textContent = 'Sign out'; si.removeAttribute('data-auth');
       si.onclick = function (e) { e.preventDefault(); A().signOut(); location.reload(); };
     });
+    // tie the book purchase to the signed-in account
+    document.querySelectorAll('[data-buy]').forEach(function (b) { b.setAttribute('href', BOOK + (BOOK.indexOf('?') < 0 ? '?' : '&') + 'client_reference_id=' + encodeURIComponent(u.id) + '&prefilled_email=' + encodeURIComponent(u.email || '')); });
     document.querySelectorAll('[data-nav="join"]').forEach(function (j) { j.textContent = u.role === 'admin' ? 'Admin' : 'Dashboard'; j.setAttribute('href', home(u)); });
   }
   try { paint(); if (A() && A().ready) A().ready().then(paint); } catch (e) {}

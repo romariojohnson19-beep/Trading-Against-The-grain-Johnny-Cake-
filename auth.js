@@ -140,7 +140,7 @@
         if (mode === 'forgot' || mode === 'reset') { renderReset(); return; }
         var signup = mode === 'signup' || mode === 'admin-setup';
         var title = mode === 'admin-setup' ? 'Create admin account' : admin ? 'Admin sign in' : signup ? 'Create your account' : 'Welcome back';
-        var sub = mode === 'admin-setup' ? 'First-time setup for the trade room host.' : admin ? 'Trade room host access.' : signup ? 'Free account: lessons, everything you buy in the store, and the live room if you join it.' : 'Sign in to your member portal.';
+        var sub = mode === 'admin-setup' ? 'First-time setup for the trade room host.' : admin ? 'Trade room host access.' : signup ? 'All the lessons, all 24 setups, and your score saved. Free, no card.' : 'Sign in to your member portal.';
         root.innerHTML =
           '<div class="wma-card" role="dialog" aria-modal="true" aria-labelledby="wma-t">' +
           (opts.dismissible === false ? '' : '<button class="wma-x" aria-label="Close" data-x>&times;</button>') +

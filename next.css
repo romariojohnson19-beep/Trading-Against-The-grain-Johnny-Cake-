@@ -1,0 +1,22 @@
+/* The page takes the side you take. */
+@property --ground{syntax:'<color>';inherits:true;initial-value:#B9D77A}
+html.home{--ground:#B9D77A;transition:--ground .9s cubic-bezier(.2,.7,.2,1)}
+html.home[data-side=dav]{--ground:#FF7556}html.home[data-side=skip]{--ground:#F1D36B}html.home[data-side=own]{--ground:#8CC4F0}
+.home body,.home .snav,.home .snav-sheet.open{background:var(--ground)!important}
+.pair{position:relative}
+.pair img{transition:scale .35s,opacity .35s;transform-origin:50% 100%}
+.pair img.pop{animation:pop .45s cubic-bezier(.2,1.6,.4,1)}@keyframes pop{0%{scale:.82 1.12}55%{scale:1.08 .94}100%{scale:1}}
+.pair[data-on=dav] #p-jc,.pair[data-on=jc] #p-dav{opacity:.45;scale:.9}
+#talk{position:absolute;left:50%;bottom:16px;translate:-50% 0;margin:0;background:var(--ink);color:#fff;font-weight:750;font-size:.98rem;line-height:1.2;padding:10px 14px;border-radius:18px;max-width:calc(100% - 230px);width:max-content;text-align:center;animation:pop .35s cubic-bezier(.2,1.6,.4,1);z-index:2}
+#talk[data-w=dav]{border-bottom-left-radius:3px}#talk[data-w=jc]{border-bottom-right-radius:3px}
+.type{margin-top:18px;background:var(--ink);color:#fff;border-radius:22px;padding:26px 22px}
+.type h2{font-size:clamp(2.1rem,9vw,3.1rem);color:var(--ground)}
+.type p{margin-top:.7rem}.type .b{margin-top:1.2rem;background:var(--ground);color:var(--ink)}
+.picks{display:flex;gap:8px;margin-top:18px}.picks span{flex:1;border-radius:14px;padding:12px 8px;text-align:center;font-weight:750;font-size:.95rem;color:var(--ink)}
+.picks .dav{background:#FF7556}.picks .johnny{background:#B9D77A}.picks .skip{background:#F1D36B}.picks .own{background:#8CC4F0}
+.picks small{display:block;font-size:.85rem;font-weight:600}
+.clip em{position:absolute;left:10px;top:10px;background:var(--ground);color:var(--ink);font-style:normal;font-weight:800;border-radius:99px;padding:7px 13px;font-size:.95rem}
+@media(min-width:900px){#talk{bottom:calc(100% - 26px);left:235px;font-size:1.15rem;max-width:300px;padding:14px 20px}.type{padding:32px}}
+@media(prefers-reduced-motion:reduce){html.home,.pair img,.pair img.pop,#talk{transition:none;animation:none}}
+@media(min-width:900px){.pair{align-self:start;margin-top:70px}#talk{bottom:calc(100% + 4px)}}
+.type .send{display:block;margin-top:10px;min-height:44px;background:none;border:0;padding:0;color:#fff;font:700 1rem var(--f-body);text-decoration:underline;text-underline-offset:4px;cursor:pointer}

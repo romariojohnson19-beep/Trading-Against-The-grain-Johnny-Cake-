@@ -25,7 +25,7 @@
       var p = cloud() ? sb().from('products').select('*').eq('active', true).order('sort').then(ok) : Promise.resolve((ls('wm_products', []) || []).filter(function (x) { return x.active !== false; }));
       return p.then(function (rows) {
         rows = (rows || []).slice().sort(function (a, b) { return (a.sort || 100) - (b.sort || 100); });
-        rows.forEach(function (r) { if (!r.buy_url && r.id === 'book' && C.links && C.links.ebook) r.buy_url = C.links.ebook; if (!r.buy_url && r.id === 'book-bundle' && C.links && C.links.bundle) r.buy_url = C.links.bundle; });
+        rows.forEach(function (r) { if (r.id === 'book') { if (!r.price_label) r.price_label = '$47'; if (r.title === 'Trading the Grain') r.title = 'Trading the Grain: The Johnny Cake Method'; if (/^The plain-spoken NQ/.test(r.blurb || '')) r.blurb = 'Johnny’s whole method in one book, worked through on real charts.'; } if (!r.buy_url && r.id === 'book' && C.links && C.links.ebook) r.buy_url = C.links.ebook; if (!r.buy_url && r.id === 'book-bundle' && C.links && C.links.bundle) r.buy_url = C.links.bundle; });
         return rows;
       });
     },

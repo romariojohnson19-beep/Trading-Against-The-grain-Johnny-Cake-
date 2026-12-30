@@ -4,6 +4,7 @@
    Usage: WMSim.mount(el, { scenarios: 'all' | [ids], free: true|false })
    Practice charts with illustrative prices. Education only. */
 (function () {
+  var MF = document.documentElement.classList.contains('home') ? 'Archivo, sans-serif' : 'JetBrains Mono, monospace';
   var C = { bg: '#111614', grid: '#202623', line: '#2C322F', fg: '#ECEEE6', muted: '#969C96', lime: '#B9D77A', red: '#E5675F', gold: '#E8C547', you: '#7FB8E8', ink: '#181A18' };
 
   // Realistic price path: a noisy tick walk pinned to the scenario's waypoints (a Brownian bridge),
@@ -163,7 +164,7 @@
     d.fillText(s.mkt.split(' · ')[0].toUpperCase(), (x0 + x1) / 2, y0 + (y1 - y0) * 0.22);
     // price grid at round numbers (display units)
     var dlo = CUR[0] + st.ch.lo * CUR[1], dhi = CUR[0] + st.ch.hi * CUR[1], ps = niceStep(dhi - dlo, Math.max(4, Math.round((y1 - y0) / 52)));
-    d.lineWidth = 1; d.font = '500 10px JetBrains Mono, monospace'; d.textAlign = 'left';
+    d.lineWidth = 1; d.font = '500 10px ' + MF; d.textAlign = 'left';
     for (var v = Math.ceil(dlo / ps) * ps; v < dhi; v += ps) {
       var gy = px(Y((v - CUR[0]) / CUR[1])); d.strokeStyle = C.grid; d.beginPath(); d.moveTo(0, gy); d.lineTo(x1, gy); d.stroke();
       d.fillStyle = C.muted; d.fillText(v.toLocaleString('en-US', { minimumFractionDigits: CUR[2], maximumFractionDigits: CUR[2] }), x1 + 6, gy + 3.5);
@@ -182,7 +183,7 @@
     var z = s.zone, zc = s.side === 1 ? C.lime : C.red, zx = X(st.zoneFrom || 6) - step / 2;
     d.fillStyle = hexA(zc, 0.11); d.fillRect(zx, Y(z[1]), x1 - zx, Y(z[0]) - Y(z[1]));
     d.strokeStyle = hexA(zc, 0.35); d.beginPath(); d.moveTo(zx, px(Y(z[1]))); d.lineTo(x1, px(Y(z[1]))); d.moveTo(zx, px(Y(z[0]))); d.lineTo(x1, px(Y(z[0]))); d.stroke();
-    d.fillStyle = hexA(zc, 0.85); d.font = '600 9.5px JetBrains Mono, monospace'; d.textAlign = 'right'; d.fillText('THE LEVEL', x1 - 6, s.side === 1 ? Y(z[0]) + 12 : Y(z[1]) - 5);
+    d.fillStyle = hexA(zc, 0.85); d.font = '600 9.5px ' + MF; d.textAlign = 'right'; d.fillText('THE LEVEL', x1 - 6, s.side === 1 ? Y(z[0]) + 12 : Y(z[1]) - 5);
     // volume pane (faint, bottom 14%)
     var n = st.n, full = Math.floor(n), fr = n - full, last = Math.min(s.c.length, full + (fr > 0 ? 1 : 0)), vmax = 1;
     s.c.forEach(function (k) { vmax = Math.max(vmax, k[5]); });
@@ -210,7 +211,7 @@
     if (st.last != null) {
       var ly = px(Y(st.last)), tc = st.lastUp ? C.lime : C.red;
       d.strokeStyle = hexA(tc, 0.55); d.setLineDash([1, 3]); d.beginPath(); d.moveTo(x0, ly); d.lineTo(x1, ly); d.stroke(); d.setLineDash([]);
-      d.fillStyle = tc; d.fillRect(x1 + 1, ly - 9.5, ax - 2, 19); d.fillStyle = st.lastUp ? C.ink : '#fff'; d.font = '600 10px JetBrains Mono, monospace'; d.textAlign = 'left'; d.fillText(price(st.last), x1 + 6, ly + 3.5);
+      d.fillStyle = tc; d.fillRect(x1 + 1, ly - 9.5, ax - 2, 19); d.fillStyle = st.lastUp ? C.ink : '#fff'; d.font = '600 10px ' + MF; d.textAlign = 'left'; d.fillText(price(st.last), x1 + 6, ly + 3.5);
     }
     // where you made your call
     if (st.n > s.n0 + 0.01) { var dx = px(X(s.n0) - step / 2); d.strokeStyle = hexA(C.fg, 0.16); d.setLineDash([2, 4]); d.beginPath(); d.moveTo(dx, y0); d.lineTo(dx, y1); d.stroke(); d.setLineDash([]); }
@@ -222,7 +223,7 @@
   function hline(d, y, xa, xb, col, label, dash, left) {
     d.strokeStyle = col; d.lineWidth = 1.6; if (dash) d.setLineDash([7, 6]); d.beginPath(); d.moveTo(xa, y); d.lineTo(xb, y); d.stroke(); d.setLineDash([]);
     if (!label) return;
-    d.font = '600 10px JetBrains Mono, monospace'; var tw = d.measureText(label).width, lx = left ? xa + 4 : xb - tw - 18;
+    d.font = '600 10px ' + MF; var tw = d.measureText(label).width, lx = left ? xa + 4 : xb - tw - 18;
     rrect(d, lx, y - 9, tw + 12, 18, 5, '#0C100E', col); d.fillStyle = col; d.textAlign = 'left'; d.fillText(label, lx + 6, y + 3.5);
   }
   function dot(d, x, y, col, label, below, W) {
@@ -276,8 +277,8 @@
   function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
 
   var LINES = {
-    dav: { win: ['Hot entry, hot cake. Told you.', 'Cheap entry, big slice.'], loss: ['The market cheated. Again.', "That stop was a suggestion."], none: ["Price never came to me. Rude."] },
-    johnny: { win: ['Waited. Got paid.', 'Price proved it. Then I went.'], loss: ['Confirmed and still wrong. It happens. Small loss.'], none: ['Never got my signal. No trade is a position.'] }
+    dav: { win: ['Right on the level. Told you.', 'Cheapest price on the chart. You’re welcome.'], loss: ['The market cheated. Again.', "That stop was a suggestion."], none: ["Price never came to me. Rude."] },
+    johnny: { win: ['Waited. Got paid.', 'It turned, so I went.'], loss: ['Confirmed and still wrong. It happens. Small loss.'], none: ['It never turned, so I never got in.'] }
   };
   function pick(a, seed) { return a[seed % a.length]; }
 
@@ -299,7 +300,7 @@
       st = { cv: cv, s: s, ch: makeChart(cv, s), n: s.n0, lines: [], marks: [], zoneFrom: s.zoneFrom };
       mk.textContent = (i + 1) + '/' + list.length + ' · ' + s.mkt;
       box.classList.remove('picking');
-      draw(st); ask();
+      draw(st); ask(); document.dispatchEvent(new CustomEvent('sim:load', { detail: { i: i } }));
     }
 
     function ask() {
@@ -308,12 +309,12 @@
       q.appendChild(el('small', '', st.s.side === 1 ? 'The level is below price. Buyers held it last time.' : 'The level is above price. Sellers held it last time.'));
       body.appendChild(q);
       var g = el('div', 'sim-opts');
-      g.appendChild(opt('dav', 'Trade with Dæv', 'The hot entry, right at the level', 'media/dv-point.webp', function () { choose('dav'); }));
-      g.appendChild(opt('jc', 'Trade with Johnny', 'Wait for proof, then go', 'media/jc-point.webp', function () { choose('johnny'); }));
-      g.appendChild(opt('', 'Skip it', 'No trade is a position', null, function () { choose('skip'); }, '⏸'));
+      g.appendChild(opt('dav', 'Trade with Dæv', 'Get in right at the level', 'media/dv-point.webp', function () { choose('dav'); }));
+      g.appendChild(opt('jc', 'Trade with Johnny', 'Wait for it to turn', 'media/jc-point.webp', function () { choose('johnny'); }));
+      g.appendChild(opt('', 'Skip it', 'Stay out of it', null, function () { choose('skip'); }, '⏸'));
       g.appendChild(opt('', 'My own entry', 'Tap the chart to set it', null, function () { own(); }, '✎'));
       body.appendChild(g);
-      var bar = el('div', 'sim-bar'); var t = sc.n ? sc.n + ' played · ' + (sc.right || 0) + ' good calls · ' + (sc.r >= 0 ? '+' : '') + (Math.round((sc.r || 0) * 10) / 10) + 'R' : 'Your score shows here';
+      var bar = el('div', 'sim-bar'); var t = sc.n ? sc.n + ' played · ' + (sc.right || 0) + ' good calls · ' + (sc.r >= 0 ? '+' : '') + (Math.round((sc.r || 0) * 10) / 10) + 'R' : 'Your score shows up here';
       bar.appendChild(el('span', 'sim-score', t)); body.appendChild(bar); body.appendChild(fine);
     }
     function opt(cls, title, sub, img, fn, icon) {
@@ -357,14 +358,16 @@
       };
     }
 
+    function say(n, d) { document.dispatchEvent(new CustomEvent('sim:' + n, { detail: d })); }
     function choose(who, mineRes) {
+      say('pick', { who: who });
       var out = outcome(st.s), pl = plans(st.s);
       var mineLines = st.lines.slice();
       st.lines = mineLines;
       if (who === 'dav') st.lines = [{ p: pl.dav.entry, col: C.red, label: 'DÆV · ENTRY' }, { p: pl.dav.stop, col: C.red, label: 'STOP', dash: true }, { p: pl.dav.target, col: C.lime, label: 'TARGET', dash: true }];
       if (who === 'johnny') st.lines = [];
       body.innerHTML = '';
-      var q = el('div', 'sim-q', who === 'johnny' ? 'Johnny is waiting for proof…' : who === 'skip' ? 'Sitting this one out…' : who === 'dav' ? 'Dæv is in the zone, waiting to get filled…' : 'Your order is set…');
+      var q = el('div', 'sim-q', who === 'johnny' ? 'Johnny is waiting for it to turn…' : who === 'skip' ? 'Sitting this one out…' : who === 'dav' ? 'Dæv has his order sitting on the level…' : 'Your order is set…');
       var fb = el('div', 'sim-bar'), ff = el('button', 'sim-btn g', 'Speed up ⏩'); ff.type = 'button'; ff.onclick = function () { st.fast = !st.fast; ff.textContent = st.fast ? 'Normal speed' : 'Speed up ⏩'; };
       fb.appendChild(el('span', 'sim-score', 'Watching it play out…')); fb.appendChild(ff);
       body.appendChild(q); body.appendChild(fb); body.appendChild(fine);
@@ -414,6 +417,7 @@
       // verdict + score
       var yourR = who === 'dav' ? (d.filled ? d.r : 0) : who === 'johnny' ? (j.filled ? j.r : 0) : who === 'own' ? (mineRes.filled ? mineRes.r : 0) : 0;
       var good = who === 'skip' ? skipGood : yourR > 0;
+      say('end', { who: who, good: good, i: idx, of: list.length, dav: d.filled ? d.r : 0, johnny: j.filled ? j.r : 0 });
       var v = el('div', 'sim-verdict'), vt = el('b', '', good ? 'Good call.' : 'Not this time.');
       v.appendChild(vt);
       v.appendChild(document.createTextNode(verdict(d, j)));
@@ -431,11 +435,11 @@
     }
     function verdict(d, j) {
       var dw = d.filled && d.r > 0, jw = j.filled && j.r > 0;
-      if (dw && jw) return d.r > j.r ? 'Both got paid. Dæv got more with the hot entry, but he had less room if it had failed.' : 'Both got paid. Johnny waited and still caught most of it.';
-      if (dw) return 'Dæv was right this time. The hot entry pays when the level holds right away.';
-      if (jw) return d.filled ? 'Johnny was right. Dæv\'s hot entry got shaken out before the real move; waiting for proof kept Johnny out of it.' : 'Johnny was right. Price only gave a trade to whoever waited.';
-      if (d.filled || j.filled) return 'Nobody won this one. The level failed, and the only good trade was no trade.';
-      return 'No one got a trade. Price never gave a clean entry, and that is a fine result too.';
+      if (dw && jw) return d.r > j.r ? 'Both got paid. Dæv got more by getting in early.' : 'Both got paid. Johnny waited and still caught most of it.';
+      if (dw) return 'Dæv was right this time. His way pays when the level holds right away.';
+      if (jw) return d.filled ? 'Johnny was right. Dæv\'s entry got stopped out before the real move; waiting kept Johnny out of it.' : 'Johnny was right. Price only gave a trade to whoever waited.';
+      if (d.filled || j.filled) return 'Nobody won this one. The level failed, so staying out was the best call.';
+      return 'No one got a trade. Price never came back to the level.';
     }
     function row(img, name, line, r, c, me, icon) {
       var x = el('div', 'sim-row ' + c + (me ? ' me' : ''));
